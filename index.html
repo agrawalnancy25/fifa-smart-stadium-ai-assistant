@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏟️ FIFA Smart Stadium AI Assistant</title>
+    <!-- Tailwind v4 via Vite compiles /style.css which includes @import "tailwindcss" -->
+    <link rel="stylesheet" href="/style.css" />
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="transition-colors duration-300">
+    <!-- SOS Alarm Active Beacon Banner -->
+    <div id="sos-alert-beacon" class="hidden fixed top-0 left-0 w-full z-50 bg-rose-600 text-white font-mono text-center py-2.5 px-4 font-bold border-b border-rose-500 animate-pulse flex items-center justify-center gap-3">
+      <span class="flex h-3 w-3 relative">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+      </span>
+      <span data-translate="emerg_modal_title">🚨 EMERGENCY SOS ALARM ACTIVE - COMMAND TEAM DISPATCHED</span>
+      <button onclick="deactivateSOSAlarm()" class="ml-4 bg-black/40 hover:bg-black/60 px-3 py-1 rounded text-xs border border-white/20 uppercase transition-all">Deactivate</button>
+    </div>
+
+    <!-- Header Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-900 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🏟️</span>
+        <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-neon-blue to-cyan-400 bg-clip-text text-transparent">FIFA SMART STADIUM</span>
+      </div>
+      
+      <!-- Center Lang / Actions Panel -->
+      <div class="flex items-center gap-4">
+        <!-- Language Switcher Buttons -->
+        <div class="flex items-center bg-slate-900/60 rounded-xl p-1 border border-slate-800">
+          <button id="lang-en" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent hover:text-white transition-all text-slate-400">EN</button>
+          <button id="lang-hi" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent hover:text-white transition-all text-slate-400">हिं</button>
+          <button id="lang-es" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent hover:text-white transition-all text-slate-400">ES</button>
+        </div>
+
+        <!-- Scroll anchor Link to Dashboard -->
+        <a href="#dashboard" class="hidden md:flex items-center gap-2 bg-cyan-950/40 border border-cyan-500/30 hover:border-cyan-400 text-neon-blue px-4 py-1.5 rounded-xl text-xs font-semibold transition-all">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span data-translate="get_started">Dashboard</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Hero / Landing Section -->
+    <header class="relative min-h-screen pt-32 pb-16 px-6 flex flex-col items-center justify-center overflow-hidden">
+      <!-- Animated futuristic background lines -->
+      <div class="absolute inset-0 z-0 opacity-10 pointer-events-none bg-[linear-gradient(rgba(0,240,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,240,255,0.05)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+      
+      <div class="max-w-4xl text-center z-10 flex flex-col items-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-950/50 border border-cyan-500/20 text-xs font-mono text-neon-blue mb-6 tracking-wide uppercase">
+          <span class="flex h-2 w-2 rounded-full bg-neon-blue animate-pulse-slow"></span>
+          FIFA World Cup 2026 Smart Infrastructure
+        </div>
+
+        <h1 class="text-4xl md:text-6xl font-black font-display text-white tracking-tight leading-tight mb-4 text-glow-blue max-w-3xl lang-fade">
+          🏟️ <span class="bg-gradient-to-r from-white via-cyan-100 to-neon-blue bg-clip-text text-transparent" data-translate="hero_title">FIFA Smart Stadium</span>
+        </h1>
+        <p class="text-xl md:text-2xl font-semibold text-neon-green text-glow-green font-display mb-6 tracking-wide uppercase lang-fade" data-translate="hero_subtitle">
+          AI-Powered Stadium Assistant
+        </p>
+        <p class="text-slate-400 max-w-2xl text-sm md:text-base leading-relaxed mb-8 lang-fade" data-translate="hero_desc">
+          Experience the future of match-days at Lusail Iconic Stadium. Real-time crowd dynamics, intuitive interactive navigation, multi-language support, and smart accessibility integrations.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center gap-4 mb-16">
+          <a href="#dashboard" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold font-display text-sm tracking-wide shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:shadow-[0_0_40px_rgba(0,240,255,0.5)] transition-all hover:scale-[1.02]" data-translate="get_started">
+            Enter Match Dashboard
+          </a>
+          <button id="btn-audio-guide" class="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-all font-semibold font-display text-sm">
+            <i data-lucide="volume-2" class="w-4 h-4 text-neon-blue"></i>
+            <span class="audio-btn-indicator" data-translate="access_audio">Audio Navigation Guide</span>
+          </button>
+        </div>
+
+        <!-- Real-Time Statistics Panel Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl px-4 mt-4">
+          <div class="glass-panel p-5 rounded-2xl flex flex-col items-center justify-center border border-slate-800/40 text-center">
+            <span class="text-slate-500 text-[10px] uppercase tracking-wider font-mono mb-1" data-translate="stats_attendees_label">Live Attendance</span>
+            <span class="text-lg md:text-xl font-bold font-display text-white" id="stat-attendance" data-translate="stats_attendees">78,430 / 80,000</span>
+            <div class="w-full bg-slate-950/60 h-1 rounded-full mt-2 overflow-hidden">
+              <div class="bg-neon-blue h-full rounded-full" style="width: 98%"></div>
+            </div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl flex flex-col items-center justify-center border border-slate-800/40 text-center">
+            <span class="text-slate-500 text-[10px] uppercase tracking-wider font-mono mb-1" data-translate="stats_gates_label">Gate Status</span>
+            <span class="text-lg md:text-xl font-bold font-display text-neon-green text-glow-green" data-translate="stats_gates">Optimal</span>
+            <div class="flex items-center gap-1 mt-2.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-neon-green animate-pulse"></span>
+              <span class="text-[9px] font-mono text-slate-500 uppercase">Telemetry OK</span>
+            </div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl flex flex-col items-center justify-center border border-slate-800/40 text-center">
+            <span class="text-slate-500 text-[10px] uppercase tracking-wider font-mono mb-1" data-translate="stats_security_label">Security Level</span>
+            <span class="text-lg md:text-xl font-bold font-display text-neon-blue text-glow-blue" data-translate="stats_security">Maximum</span>
+            <div class="flex items-center gap-1 mt-2.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-neon-blue"></span>
+              <span class="text-[9px] font-mono text-slate-500 uppercase">Sector Checked</span>
+            </div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl flex flex-col items-center justify-center border border-slate-800/40 text-center">
+            <span class="text-slate-500 text-[10px] uppercase tracking-wider font-mono mb-1" data-translate="stats_temp_label">Match Temp</span>
+            <span class="text-lg md:text-xl font-bold font-display text-white" data-translate="stats_temp">24°C</span>
+            <div class="flex items-center gap-1 mt-2.5 text-slate-500 text-[9px] font-mono">
+              <i data-lucide="droplet" class="w-2.5 h-2.5 text-cyan-400"></i>
+              <span>Humidity 58%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Smart AI Recommendation News ticker -->
+    <div class="w-full bg-slate-950/80 border-y border-slate-900 py-3.5 px-6">
+      <div class="max-w-7xl mx-auto flex items-center gap-4">
+        <div class="flex items-center gap-1.5 text-xs font-mono font-bold text-neon-blue bg-cyan-950/50 px-2.5 py-1 rounded border border-cyan-500/20 shrink-0">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-neon-blue animate-pulse"></i>
+          <span data-translate="rec_title">AI RECOMMENDATIONS</span>
+        </div>
+        <div class="alert-ticker-container flex-1">
+          <div class="alert-ticker-inner text-sm text-slate-300 font-medium">
+            💡 <span class="text-white font-bold">Gate 3</span> is crowded. Please use <span class="text-neon-green font-bold">Gate 5</span> for fast entry. • 🚗 <span class="text-amber-400 font-bold">Parking Lot A</span> is near capacity (98%). Please redirect to Parking B. • 🚑 <span class="text-emerald-400 font-bold">Medical Center 1</span> queue is short and response units are fully available. • 🚻 Washrooms behind Block B have minimal waiting times.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <main id="dashboard" class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- LEFT AREA (COLUMN-8): NAVIGATION, HEATMAP, EMERGENCY -->
+      <section class="lg:col-span-8 flex flex-col gap-8">
+        
+        <!-- Live Match Dashboard Widget -->
+        <div class="glass-panel-glow-blue p-6 rounded-3xl relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-4">
+            <span class="flex items-center gap-1 bg-rose-600/20 border border-rose-500/30 text-rose-400 text-xs font-mono px-2.5 py-1 rounded-full uppercase font-bold tracking-wider animate-pulse">
+              <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+              LIVE
+            </span>
+          </div>
+
+          <div class="mb-4">
+            <h3 class="text-xs font-mono uppercase tracking-widest text-slate-500 mb-1" data-translate="match_time_utc">Match Time</h3>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl font-black font-display text-white tracking-tight" id="match-live-minute">64'</span>
+              <span class="text-sm font-semibold text-slate-400 font-mono">/ 90'</span>
+            </div>
+          </div>
+
+          <!-- Scoreboard -->
+          <div class="flex items-center justify-between my-6 border-y border-slate-800/50 py-6">
+            <div class="flex flex-col items-center gap-2 w-1/3">
+              <div class="w-12 h-12 rounded-full bg-blue-600 border border-blue-500/40 flex items-center justify-center font-bold font-display text-white text-lg shadow-[0_0_15px_rgba(37,99,235,0.3)]">ARG</div>
+              <span class="font-display font-bold text-sm text-white">Argentina</span>
+            </div>
+            
+            <div class="flex items-center justify-center gap-6 w-1/3">
+              <span class="text-4xl font-black font-display text-white">2</span>
+              <span class="text-slate-600 font-mono font-medium">-</span>
+              <span class="text-4xl font-black font-display text-white">1</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2 w-1/3">
+              <div class="w-12 h-12 rounded-full bg-indigo-950 border border-indigo-500/40 flex items-center justify-center font-bold font-display text-white text-lg shadow-[0_0_15px_rgba(99,102,241,0.3)]">FRA</div>
+              <span class="font-display font-bold text-sm text-white">France</span>
+            </div>
+          </div>
+
+          <!-- Live game timeline events -->
+          <div>
+            <h4 class="text-xs font-mono text-slate-500 uppercase tracking-wider mb-3" data-translate="match_timeline_title">Timeline & Highlights</h4>
+            <div class="relative w-full h-2.5 bg-slate-900 rounded-full flex items-center">
+              <div class="absolute left-0 bg-gradient-to-r from-blue-600 to-cyan-400 h-full rounded-full" style="width: 71%"></div>
+              
+              <!-- Match events markers -->
+              <div class="timeline-event-marker absolute left-[23%]">
+                <div class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-black cursor-pointer"></div>
+                <div class="timeline-tooltip bg-slate-900 border border-slate-800 text-[10px] text-slate-300 p-2 rounded shadow font-mono">
+                  ⚽ Goal: Lionel Messi (21')
+                </div>
+              </div>
+              <div class="timeline-event-marker absolute left-[44%]">
+                <div class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-black cursor-pointer"></div>
+                <div class="timeline-tooltip bg-slate-900 border border-slate-800 text-[10px] text-slate-300 p-2 rounded shadow font-mono">
+                  🟨 Yellow Card: Griezmann (40')
+                </div>
+              </div>
+              <div class="timeline-event-marker absolute left-[62%]">
+                <div class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-black cursor-pointer"></div>
+                <div class="timeline-tooltip bg-slate-900 border border-slate-800 text-[10px] text-slate-300 p-2 rounded shadow font-mono">
+                  ⚽ Goal: Mbappé (56')
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-2">
+              <span>0'</span>
+              <span>45' (HT)</span>
+              <span>90'</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Navigation Blueprint -->
+        <div class="glass-panel p-6 md:p-8 rounded-3xl">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl font-black font-display text-white tracking-tight text-glow-blue lang-fade" data-translate="nav_title">🗺️ Smart Stadium Navigation</h2>
+              <p class="text-slate-400 text-xs font-medium uppercase tracking-widest lang-fade" data-translate="nav_subtitle">Interactive Architectural Blueprint</p>
+            </div>
+            
+            <div class="text-[11px] font-mono text-slate-400 bg-slate-950/60 px-3.5 py-1.5 rounded-xl border border-slate-800/80">
+              ⚡ Status: <span class="text-neon-green font-bold uppercase">Online Telemetry</span>
+            </div>
+          </div>
+
+          <p class="text-slate-400 text-sm mb-6 leading-relaxed lang-fade" data-translate="nav_instructions">
+            Select any zone on the stadium blueprint below to view precise entry status, waiting times, directions, and nearby amenities.
+          </p>
+
+          <!-- SVG Blueprint Container -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <!-- Left col: Interactive SVG Map (8-cols) -->
+            <div class="md:col-span-8 bg-slate-950/60 p-4 rounded-2xl border border-slate-900 flex items-center justify-center relative min-h-[300px]">
+              <div class="absolute inset-0 z-0 opacity-5 bg-[radial-gradient(#00f0ff_1.5px,transparent_1.5px)] bg-[size:16px_16px]"></div>
+              
+              <!-- SVG Schematic -->
+              <svg class="w-full h-auto max-h-[340px] z-10" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Outer glowing stadium ring -->
+                <ellipse cx="300" cy="200" rx="260" ry="160" stroke="#1e293b" stroke-width="4" />
+                <ellipse cx="300" cy="200" rx="250" ry="150" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="8 6" class="animate-pulse-slow" />
+                
+                <!-- Gate 1 South -->
+                <circle id="zone-gate-1" cx="300" cy="360" r="14" class="stadium-area area-gate active" />
+                <text x="300" y="364" fill="#030712" font-size="10" font-weight="bold" text-anchor="middle" pointer-events="none">G1</text>
+                
+                <!-- Gate 3 East -->
+                <circle id="zone-gate-3" cx="560" cy="200" r="14" class="stadium-area area-gate" />
+                <text x="560" y="204" fill="#030712" font-size="10" font-weight="bold" text-anchor="middle" pointer-events="none">G3</text>
+
+                <!-- Gate 5 North East -->
+                <circle id="zone-gate-5" cx="490" cy="80" r="14" class="stadium-area area-gate" />
+                <text x="490" y="84" fill="#030712" font-size="10" font-weight="bold" text-anchor="middle" pointer-events="none">G5</text>
+
+                <!-- Seating Block A (Bottom/Southwest crescent) -->
+                <path id="zone-block-a" d="M 120 250 A 210 120 0 0 0 300 320 A 210 120 0 0 0 480 250 L 440 230 A 170 90 0 0 1 300 280 A 170 90 0 0 1 160 230 Z" class="stadium-area area-seat" />
+                
+                <!-- Seating Block B (Right/East crescent) -->
+                <path id="zone-block-b" d="M 480 250 A 210 120 0 0 0 480 150 L 440 170 A 170 90 0 0 1 440 230 Z" class="stadium-area area-seat" />
+
+                <!-- Seating Block C (Top/Northwest crescent) -->
+                <path id="zone-block-c" d="M 120 150 A 210 120 0 0 1 300 80 A 210 120 0 0 1 480 150 L 440 170 A 170 90 0 0 0 300 120 A 170 90 0 0 0 160 170 Z" class="stadium-area area-seat" />
+
+                <!-- Inner Stadium Pitch -->
+                <rect x="210" y="140" width="180" height="120" rx="6" fill="#14532d" stroke="#22c55e" stroke-width="2" fill-opacity="0.2" />
+                <line x1="300" y1="140" x2="300" y2="260" stroke="#22c55e" stroke-width="1.5" />
+                <circle cx="300" cy="200" r="25" stroke="#22c55e" stroke-width="1.5" fill="none" />
+                <rect x="210" y="170" width="30" height="60" stroke="#22c55e" stroke-width="1.5" fill="none" />
+                <rect x="360" y="170" width="30" height="60" stroke="#22c55e" stroke-width="1.5" fill="none" />
+
+                <!-- Facilities & Services -->
+                <!-- Food Court (Top Left) -->
+                <path id="zone-food-court" d="M 70 80 L 140 80 L 120 130 L 50 130 Z" class="stadium-area area-facility" />
+                <text x="95" y="110" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle" pointer-events="none">FOOD</text>
+
+                <!-- Parking Lot A (Left side) -->
+                <rect id="zone-parking-a" x="40" y="160" width="50" height="80" rx="4" class="stadium-area area-parking" />
+                <text x="65" y="205" fill="#c084fc" font-size="14" font-weight="bold" text-anchor="middle" pointer-events="none">P</text>
+
+                <!-- Medical Clinic (Bottom Left) -->
+                <rect id="zone-medical" x="60" y="280" width="60" height="40" rx="4" class="stadium-area area-facility" />
+                <path d="M 90 295 L 90 305 M 85 300 L 95 300" stroke="#ffffff" stroke-width="2.5" pointer-events="none" />
+
+                <!-- Sanitary Hub Washrooms (Bottom Right) -->
+                <rect id="zone-washrooms" x="460" y="290" width="70" height="45" rx="4" class="stadium-area area-facility" />
+                <text x="495" y="318" fill="#ffaa00" font-size="10" font-weight="bold" text-anchor="middle" pointer-events="none">🚻 WC</text>
+
+                <!-- Accessible Wheelchair Neon Purple Path -->
+                <path id="svg-wheelchair-path" d="M 300 360 L 300 320 L 160 230" stroke="#a855f7" stroke-width="3" stroke-linecap="round" fill="none" class="hidden" />
+
+                <!-- Priority Elevator Icons -->
+                <g class="svg-elevator-icon hidden">
+                  <circle cx="150" cy="220" r="10" fill="#a855f7" />
+                  <path d="M 147 222 L 150 216 L 153 222 Z" fill="#ffffff" />
+                </g>
+                <g class="svg-elevator-icon hidden">
+                  <circle cx="450" cy="220" r="10" fill="#a855f7" />
+                  <path d="M 447 222 L 450 216 L 453 222 Z" fill="#ffffff" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Right col: Zone details info panel (4-cols) -->
+            <div class="md:col-span-4 bg-slate-900/40 p-5 rounded-2xl border border-slate-800/40 flex flex-col justify-center min-h-[220px]">
+              <span class="text-[10px] text-slate-500 font-mono uppercase tracking-widest block mb-2" data-translate="nav_zone_info">Zone Information</span>
+              <div id="nav-zone-details" class="text-slate-400 text-sm">
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xl font-bold font-display text-white">Gate 1 (South Entrance)</h4>
+                    <span class="px-3 py-1 rounded-full text-xs font-mono border text-emerald-400 border-emerald-500/20 bg-emerald-950/20">
+                      🟢 Optimal Flow
+                    </span>
+                  </div>
+                  
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800/40">
+                      <span class="text-[10px] text-slate-500 font-mono block uppercase tracking-wider">Average Wait</span>
+                      <span class="text-lg font-bold font-display text-neon-blue">1 min wait</span>
+                    </div>
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800/40">
+                      <span class="text-[10px] text-slate-500 font-mono block uppercase tracking-wider">Density Metric</span>
+                      <span class="text-lg font-bold font-display text-neon-green">15%</span>
+                    </div>
+                  </div>
+
+                  <div class="text-slate-300 text-sm leading-relaxed">
+                    <p>Primary transit point linking the southern metro rail terminal to Seating Block A. High accessibility features installed.</p>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-800/60 flex items-center gap-3">
+                    <button onclick="readAloudText('Gate 1 South Entrance. Optimal Flow. Primary transit point linking the southern metro rail terminal to Seating Block A. High accessibility features installed.')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-950/40 border border-cyan-500/20 text-xs text-neon-blue hover:bg-cyan-900/60 transition-all">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      <span data-translate="access_audio">Audio Guide</span>
+                    </button>
+                    <button onclick="triggerDirectionsSim('Gate 1 (South Entrance)')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/20 text-xs text-neon-green hover:bg-emerald-900/60 transition-all ml-auto">
+                      <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                      <span>Directions</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Crowd Heatmap & Metrics -->
+        <div class="glass-panel p-6 md:p-8 rounded-3xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl font-black font-display text-white tracking-tight text-glow-green lang-fade" data-translate="heatmap_title">🟢 Live Crowd Heatmap</h2>
+              <p class="text-slate-400 text-xs font-medium uppercase tracking-widest lang-fade" data-translate="heatmap_subtitle">Real-time Stadium Density & Metrics</p>
+            </div>
+            
+            <!-- Category Filters -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="heatmap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950/60 text-neon-blue border border-cyan-500/30 transition-all" data-heatmap-category="all" data-translate="heatmap_all">All Zones</button>
+              <button class="heatmap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold hover:text-white border border-slate-800 transition-all text-slate-400" data-heatmap-category="gate" data-translate="heatmap_gates">Gates</button>
+              <button class="heatmap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold hover:text-white border border-slate-800 transition-all text-slate-400" data-heatmap-category="seat" data-translate="heatmap_seating">Seating</button>
+              <button class="heatmap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold hover:text-white border border-slate-800 transition-all text-slate-400" data-heatmap-category="service" data-translate="heatmap_services">Services</button>
+            </div>
+          </div>
+
+          <!-- Heatmap Zones Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            
+            <!-- Zone Card 1 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="gate">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Gate 1 South</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/40 text-emerald-400 border border-emerald-500/30" data-translate="heatmap_low">Low Density</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: 1 min</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">15%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 2 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="gate">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Gate 3 East</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950/40 text-rose-400 border border-rose-500/30" data-translate="heatmap_high">High Congestion</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: 15 mins</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">92%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 3 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="gate">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Gate 5 North-East</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/40 text-emerald-400 border border-emerald-500/30" data-translate="heatmap_low">Low Density</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: 2 mins</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">24%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 4 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="seat">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Block A Green</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/40 text-amber-400 border border-amber-500/30" data-translate="heatmap_medium">Moderate</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Aisles: Clear</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">72%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 5 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="seat">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Block B Blue</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/40 text-amber-400 border border-amber-500/30" data-translate="heatmap_medium">Moderate</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Aisles: Clear</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">60%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 6 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="seat">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Block C Orange</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950/40 text-rose-400 border border-rose-500/30" data-translate="heatmap_high">High Congestion</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Aisles: Queues</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">88%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 7 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="service">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Level 2 Food Court</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/40 text-amber-400 border border-amber-500/30" data-translate="heatmap_medium">Moderate</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: 8 mins</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">75%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 8 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="service">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Parking West A</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950/40 text-rose-400 border border-rose-500/30" data-translate="heatmap_high">High Congestion</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: Gridlock</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">98%</span>
+              </div>
+            </div>
+
+            <!-- Zone Card 9 -->
+            <div class="bg-slate-900/40 border border-slate-800/40 p-4 rounded-2xl flex flex-col justify-between hover:border-cyan-500/30 transition-all" data-zone-category="service">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-white text-sm">Sanitary Hub B</span>
+                <span class="crowd-density-badge px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/40 text-emerald-400 border border-emerald-500/30" data-translate="heatmap_low">Low Density</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-3">
+                <span class="text-xs text-slate-500">Wait: 0 mins</span>
+                <span class="text-xl font-bold font-display text-neon-blue crowd-density-percent">30%</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Emergency Center Command Dashboard -->
+        <div class="glass-panel-glow-red p-6 md:p-8 rounded-3xl">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl font-black font-display text-white tracking-tight text-glow-red lang-fade" data-translate="emerg_title">🚨 Emergency & Response Center</h2>
+              <p class="text-slate-400 text-xs font-medium uppercase tracking-widest lang-fade" data-translate="emerg_subtitle">Instant Stadium Safety Actions</p>
+            </div>
+          </div>
+
+          <!-- Emergency contacts cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-rose-950/20 border border-rose-500/10 p-4 rounded-2xl text-center flex flex-col items-center justify-center">
+              <i data-lucide="ambulance" class="w-8 h-8 text-rose-500 mb-2"></i>
+              <span class="text-xs font-bold text-white" data-translate="emerg_ambulance">Medical / Ambulance</span>
+              <span class="text-[10px] text-slate-500 font-mono mt-1">Concourse B • Level 1</span>
+            </div>
+            <div class="bg-rose-950/20 border border-rose-500/10 p-4 rounded-2xl text-center flex flex-col items-center justify-center">
+              <i data-lucide="shield-alert" class="w-8 h-8 text-rose-500 mb-2"></i>
+              <span class="text-xs font-bold text-white" data-translate="emerg_police">Stadium Security</span>
+              <span class="text-[10px] text-slate-500 font-mono mt-1">Command Base • Gate 1</span>
+            </div>
+            <div class="bg-rose-950/20 border border-rose-500/10 p-4 rounded-2xl text-center flex flex-col items-center justify-center">
+              <i data-lucide="flame" class="w-8 h-8 text-rose-500 mb-2"></i>
+              <span class="text-xs font-bold text-white" data-translate="emerg_fire">Fire Command</span>
+              <span class="text-[10px] text-slate-500 font-mono mt-1">Active Readiness</span>
+            </div>
+            <div class="bg-rose-950/20 border border-rose-500/10 p-4 rounded-2xl text-center flex flex-col items-center justify-center">
+              <i data-lucide="info" class="w-8 h-8 text-rose-500 mb-2"></i>
+              <span class="text-xs font-bold text-white" data-translate="emerg_desk">Help Desk / Lost & Found</span>
+              <span class="text-[10px] text-slate-500 font-mono mt-1">Gate 2 Lobby</span>
+            </div>
+          </div>
+
+          <!-- SOS Big trigger button -->
+          <button id="initiate-sos-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-extrabold font-display text-sm tracking-widest shadow-[0_0_30px_rgba(239,68,68,0.3)] animate-ripple flex items-center justify-center gap-3 transition-all hover:scale-[1.01]" data-translate="emerg_btn">
+            🚨 INITIATE EMERGENCY SOS SIGNAL
+          </button>
+        </div>
+
+      </section>
+
+      <!-- RIGHT AREA (COLUMN-4): CHATBOT, WEATHER, ACCESSIBILITY -->
+      <section class="lg:col-span-4 flex flex-col gap-8">
+        
+        <!-- Chatbot Section -->
+        <div id="chatbot-section" class="glass-panel border-cyan-500/20 p-6 rounded-3xl flex flex-col min-h-[500px]">
+          <!-- Chat Header -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-800/60 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-cyan-950 border border-cyan-500/40 flex items-center justify-center shadow-lg">
+              <span class="text-lg font-bold text-neon-blue font-display">AI</span>
+            </div>
+            <div>
+              <h3 class="font-bold font-display text-white" data-translate="chat_header_title">AI Stadium Assistant</h3>
+              <span class="text-[10px] font-mono text-neon-green flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-neon-green animate-pulse"></span>
+                <span data-translate="chat_header_status">Online • Live Assistance</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Chat Screen / Messages Container -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto min-h-[240px] max-h-[300px] pr-2 mb-4 space-y-4 text-xs">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <!-- Quick Action Chat Chips -->
+          <div class="mb-4">
+            <span class="text-[9px] font-mono uppercase tracking-widest text-slate-500 block mb-2">Quick Inquiry Chips</span>
+            <div class="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto pr-1">
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="gate5">Where is Gate 5?</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="seat">Reach seat?</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="parking">Parking?</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="washroom">Washroom?</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-rose-500/40 hover:text-rose-400 transition-all" data-chat-query="medical">Emergency</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="lost">Lost & Found</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="food">Food Court</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="security">Security</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="timing">Match Time</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-800 hover:border-cyan-500/40 hover:text-neon-blue transition-all" data-chat-query="ticket">Ticket Help</button>
+            </div>
+          </div>
+
+          <!-- Chat Input Form -->
+          <form id="chat-form" class="flex gap-2">
+            <input type="text" id="chat-input" class="flex-1 bg-slate-950/80 border border-slate-800 focus:border-cyan-500 focus:outline-none rounded-2xl px-4 py-2.5 text-xs text-white" placeholder="Type a stadium question..." data-translate="chat_placeholder" />
+            <button type="submit" class="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-2xl px-4 py-2.5 text-xs font-display flex items-center justify-center gap-1 transition-all">
+              <span data-translate="chat_send">Send</span>
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Weather Widget Widget -->
+        <div class="glass-panel p-6 rounded-3xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold font-display text-white" data-translate="weather_title">☀️ Match Day Weather</h3>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">Live Weather</span>
+          </div>
+
+          <div class="flex items-center gap-4 my-4">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-950/40 border border-cyan-500/20 flex items-center justify-center">
+              <i data-lucide="sun" class="w-8 h-8 text-amber-400 animate-spin" style="animation-duration: 20s"></i>
+            </div>
+            <div>
+              <span class="text-3xl font-black font-display text-white">24°C</span>
+              <span class="block text-xs font-semibold text-neon-green" data-translate="weather_sky">Clear Sky</span>
+            </div>
+          </div>
+
+          <!-- Hourly match forecast -->
+          <div class="grid grid-cols-4 gap-2 pt-4 border-t border-slate-800/60 text-center">
+            <div class="p-2 rounded-xl bg-slate-950/20">
+              <span class="text-[9px] font-mono text-slate-500">18:00</span>
+              <i data-lucide="sun" class="w-4 h-4 text-amber-400 mx-auto my-1"></i>
+              <span class="text-xs font-bold text-white block">26°</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-950/20">
+              <span class="text-[9px] font-mono text-slate-500">19:00</span>
+              <i data-lucide="sun" class="w-4 h-4 text-amber-400 mx-auto my-1"></i>
+              <span class="text-xs font-bold text-white block">24°</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-950/20">
+              <span class="text-[9px] font-mono text-slate-500">20:00</span>
+              <i data-lucide="cloud" class="w-4 h-4 text-slate-400 mx-auto my-1"></i>
+              <span class="text-xs font-bold text-white block">22°</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-950/20">
+              <span class="text-[9px] font-mono text-slate-500">21:00</span>
+              <i data-lucide="cloud-moon" class="w-4 h-4 text-indigo-400 mx-auto my-1"></i>
+              <span class="text-xs font-bold text-white block">20°</span>
+            </div>
+          </div>
+
+          <!-- Extra details -->
+          <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-800/60 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+              <i data-lucide="wind" class="w-4 h-4 text-cyan-400"></i>
+              <div>
+                <span class="block text-[9px] text-slate-500 uppercase font-mono" data-translate="weather_wind">Wind Speed</span>
+                <span class="font-bold text-white">12 km/h</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="droplet" class="w-4 h-4 text-cyan-400"></i>
+              <div>
+                <span class="block text-[9px] text-slate-500 uppercase font-mono" data-translate="weather_humidity">Humidity</span>
+                <span class="font-bold text-white">58%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accessibility Controls Widget -->
+        <div class="glass-panel p-6 rounded-3xl">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-lg">♿</span>
+            <div>
+              <h3 class="font-bold font-display text-white" data-translate="access_title">Accessibility Services</h3>
+              <p class="text-[10px] font-mono text-slate-500 uppercase" data-translate="access_subtitle">Inclusive features</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Switch 1: Wheelchair paths -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/30 border border-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i data-lucide="accessibility" class="w-5 h-5 text-purple-400 shrink-0"></i>
+                <div>
+                  <span class="text-xs font-bold text-white block" data-translate="access_wheelchair">Wheelchair Paths Highlighted</span>
+                  <span class="text-[9px] text-slate-500 font-mono">Ramp HUD overlay active</span>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="switch-wheelchair" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+              </label>
+            </div>
+
+            <!-- Switch 2: Elevator locator -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/30 border border-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i data-lucide="square-arrow-up" class="w-5 h-5 text-purple-400 shrink-0"></i>
+                <div>
+                  <span class="text-xs font-bold text-white block" data-translate="access_elevators">Priority Elevator Locator</span>
+                  <span class="text-[9px] text-slate-500 font-mono">Show lifts on schematic</span>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="switch-elevators" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+              </label>
+            </div>
+
+            <!-- Switch 3: Accessible Washrooms -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/30 border border-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i data-lucide="container" class="w-5 h-5 text-purple-400 shrink-0"></i>
+                <div>
+                  <span class="text-xs font-bold text-white block" data-translate="access_washrooms">Accessible Washrooms Active</span>
+                  <span class="text-[9px] text-slate-500 font-mono">Filter toilets with support</span>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="switch-washrooms" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+              </label>
+            </div>
+
+            <!-- Switch 4: Large Text Mode -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/30 border border-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i data-lucide="type" class="w-5 h-5 text-purple-400 shrink-0"></i>
+                <div>
+                  <span class="text-xs font-bold text-white block" data-translate="access_large_text">Large Text Mode (120%)</span>
+                  <span class="text-[9px] text-slate-500 font-mono">Increase general sizing</span>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="switch-large-text" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current UTC System Clock Widget -->
+        <div class="glass-panel p-6 rounded-3xl text-center flex flex-col justify-center items-center">
+          <span class="text-[10px] text-slate-500 font-mono uppercase tracking-widest mb-1">Doha Stadium Clock</span>
+          <span class="text-3xl font-black font-display text-white tracking-widest" id="live-system-clock">18:19:13</span>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Professional Footer Section -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-16 px-6 mt-16 text-slate-500 text-xs">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xl">🏟️</span>
+            <span class="font-display font-extrabold text-base tracking-tight text-white uppercase">FIFA Smart Stadium</span>
+          </div>
+          <p class="leading-relaxed text-slate-400 mb-4 max-w-sm" data-translate="footer_about">
+            Lusail Stadium Smart Assistant is a futuristic, accessible interface created for high-density smart-city integrations. Powered by advanced client-side telemetry.
+          </p>
+        </div>
+        <div class="md:col-span-4">
+          <h4 class="font-bold text-white mb-4 uppercase tracking-widest font-display">Command Center Contact</h4>
+          <p class="leading-relaxed" data-translate="footer_support">
+            Support Hotline: Block A Command Desk • Gate 2 Emergency Response Room
+          </p>
+          <p class="mt-2 text-slate-600">Email: security@lusailstadium.qa</p>
+        </div>
+        <div class="md:col-span-3 flex flex-col items-start md:items-end">
+          <h4 class="font-bold text-white mb-4 uppercase tracking-widest font-display">Status Badge</h4>
+          <span class="px-3.5 py-1.5 rounded-xl border border-emerald-500/20 text-emerald-400 bg-emerald-950/20 text-[10px] font-mono uppercase tracking-wider font-extrabold flex items-center gap-1">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Telemetry Connected
+          </span>
+          <p class="mt-4 text-[10px] text-slate-600" data-translate="footer_privacy">Privacy Notice: No personal telemetry is stored outside the active session.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto border-t border-slate-900/60 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p>&copy; 2026 FIFA World Cup Smart City Initiatives. All Rights Reserved.</p>
+        <p class="font-mono text-neon-blue uppercase text-[10px] tracking-widest" data-translate="footer_credits">Hack2Skill Submission Ready</p>
+      </div>
+    </footer>
+
+    <!-- EMERGENCY POPUP MODAL -->
+    <div id="emergency-modal" class="hidden fixed inset-0 bg-black/95 backdrop-blur-xl z-50 items-center justify-center p-6 transition-all">
+      <div class="glass-panel border-rose-500 max-w-lg w-full p-8 rounded-3xl relative">
+        <button id="close-emergency-modal" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-all">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 rounded-full bg-rose-950/40 border border-rose-500/30 flex items-center justify-center mx-auto mb-4 animate-ripple">
+            <i data-lucide="alert-triangle" class="w-8 h-8 text-rose-500"></i>
+          </div>
+          <h3 class="text-2xl font-black font-display text-white text-glow-red" data-translate="emerg_modal_title">🚨 EMERGENCY SOS SERVICE</h3>
+          <p class="text-slate-400 text-xs mt-2 leading-relaxed" data-translate="emerg_modal_desc">
+            Your GPS coordinates and Seating Block have been securely transmitted to the Lusail Command Center. First responders are en route.
+          </p>
+        </div>
+
+        <form id="emergency-form" class="space-y-4">
+          <div>
+            <label class="block text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1" data-translate="emerg_modal_block">Seat / Current Area</label>
+            <input type="text" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:border-rose-500 focus:outline-none" placeholder="e.g. Block B, Row 14, Seat 102" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1" data-translate="emerg_modal_type">Emergency Category</label>
+            <select required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-400 focus:border-rose-500 focus:outline-none">
+              <option value="medical">Medical / Cardiac Assistance</option>
+              <option value="security">Physical Altercation / Security Threat</option>
+              <option value="hazard">Hazard / Fire / Smoke Inflow</option>
+              <option value="other">Other High-Priority Incident</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-3 pt-4">
+            <button type="button" id="cancel-emergency-btn" onclick="document.getElementById('close-emergency-modal').click()" class="flex-1 py-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 font-bold text-xs font-display uppercase tracking-wider transition-all" data-translate="emerg_modal_cancel">
+              Cancel Alarm
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-xs font-display uppercase tracking-wider transition-all" data-translate="emerg_modal_submit">
+              Broadcast SOS Alert
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Core Logic Connection script -->
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>

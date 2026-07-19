@@ -1,0 +1,6 @@
+{
+  "name": "FIFA Smart Stadium AI Assistant",
+  "description": "An ultra-premium FIFA-inspired futuristic web application for smart stadium guidance, live match dashboard, navigation, crowd heatmaps, accessibility services, and an AI helper chatbot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
